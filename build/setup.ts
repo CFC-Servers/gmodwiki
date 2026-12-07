@@ -4,6 +4,7 @@ import { promises as fs } from "fs";
 import { setupSidebar } from "./modules/sidebar.js";
 import { setupLayout } from "./modules/layout.js";
 import { processCss } from "./modules/css.js";
+import { getPageList } from "./modules/get_page_manifest.js";
 
 import type StaticContentHandler from "./modules/static.js";
 import type ApiInterface from "./modules/api_interface.js";
@@ -134,7 +135,7 @@ async function setupFeatures($: cheerio.CheerioAPI) {
 
 async function getRemoteFiles(api: ApiInterface) {
   const fileName = sanitizeForWindows("~pagelist");
-  const pagelist = await api.getJSON("/gmod/~pagelist");
+  const pagelist = await getPageList(api);
   await fs.writeFile(`public/${fileName}.json`, JSON.stringify(pagelist));
 }
 

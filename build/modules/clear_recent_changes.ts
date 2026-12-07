@@ -31,6 +31,8 @@ const getChangedPages = async ($: cheerio.CheerioAPI, since: number) => {
   const changedPages = new Map<string, boolean>()
 
   const holder = $("table.changelist tbody")
+  if (holder.length === 0) throw new Error("The upstream recent changes page has no change list")
+
   const rows = holder.find("tr")
 
   for (let i = 0; i < rows.length; i++) {

@@ -25,6 +25,16 @@ interface PageResponse {
   pageLinks?: any[];
 }
 
+export function isPageResponse(value: unknown): value is PageResponse {
+  if (typeof value !== "object" || value === null) return false;
+
+  const hasTitle = "title" in value && typeof value.title === "string";
+  const hasAddress = "address" in value && typeof value.address === "string";
+  const hasHtml = "html" in value && typeof value.html === "string";
+
+  return hasTitle && hasAddress && hasHtml;
+}
+
 const ellipsis = (str: string, max: number): string => {
   if (str.length <= max) {
     return str;
@@ -74,7 +84,9 @@ async function buildPage(
   link: string,
 ) {
   const struct: PageResponse = await api.getJSON(`/gmod/${link}`);
-  // console.log(chalk.green("Building"), link)
+  if (!isPageResponse(struct)) {
+    throw new Error(`Upstream returned a malformed page for '${link}'`);
+  }
 
   let pageContent = await contentManager.processContent(struct.html, false);
   pageContent = pageContent.replace(/<html><head><\/head><body>/g, ""); // Remove unnecessary tags

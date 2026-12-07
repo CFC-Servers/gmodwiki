@@ -9,8 +9,31 @@ interface PagelistResponse {
     viewCount: number;
 }
 
+export const minimumPageCount = 5000
+
+function isPageListEntry(value: unknown): value is PagelistResponse {
+    if (typeof value !== "object" || value === null) return false
+    return "address" in value && typeof value.address === "string"
+}
+
+export function parsePageList(value: unknown): PagelistResponse[] {
+    if (!Array.isArray(value) || !value.every(isPageListEntry)) {
+        throw new Error("The upstream page list is malformed")
+    }
+
+    if (value.length < minimumPageCount) {
+        throw new Error(`The upstream page list has ${value.length} pages, expected at least ${minimumPageCount}`)
+    }
+
+    return value
+}
+
+export async function getPageList(api: ApiInterface): Promise<PagelistResponse[]> {
+    return parsePageList(await api.getJSON("/gmod/~pagelist"))
+}
+
 export async function getAllPageLinks(api: ApiInterface): Promise<string[]> {
-    const pageList: PagelistResponse[] = await api.getJSON("/gmod/~pagelist")
+    const pageList = await getPageList(api)
     return pageList.map((page) => page.address)
 }
 

@@ -20,7 +20,28 @@ env:
   BUILD_IMAGE: ${{ github.event.schedule == '12 5 1 * *' || inputs.build_container }}
 
 jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    outputs:
+      upstream_available: ${{ steps.upstream.outputs.available }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Check that the upstream wiki is available
+        id: upstream
+        run: |
+          node ./build/check_upstream.ts
+
   update:
+    needs: preflight
+    if: needs.preflight.outputs.upstream_available == 'true'
     runs-on: ubuntu-latest
     outputs:
       docker_inputs_uploaded: ${{ steps.upload_docker_inputs.outcome == 'success' }}
