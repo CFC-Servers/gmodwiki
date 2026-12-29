@@ -1,7 +1,7 @@
 {
   "name": "gmodwiki",
   "version": "1.0.0",
-  "description": "Semantic search over the Garry's Mod Lua API wiki (gmodwiki.com). Adds the search_wiki and get_page MCP tools so assistants can look up GMod functions, hooks, classes, and examples.",
+  "description": "Semantic search over the Garry's Mod Lua API wiki (gmodwiki.com). Adds the search_wiki, get_page and get_pages MCP tools so assistants can look up GMod functions, hooks, classes, and examples.",
   "author": {
     "name": "CFC-Servers",
     "url": "https://github.com/CFC-Servers"

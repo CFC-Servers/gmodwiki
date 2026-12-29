@@ -171,7 +171,7 @@ _⚠️ Be sure to replace `gmodwiki.com` with your domain!_
 
 ## Use it in your AI assistant (MCP)
 
-The wiki is available as a hosted [MCP](https://modelcontextprotocol.io) server at `https://mcp.gmodwiki.com/mcp`, exposing `search_wiki` and `get_page` tools so assistants can look up GMod functions, hooks, and examples.
+The wiki is available as a hosted [MCP](https://modelcontextprotocol.io) server at `https://mcp.gmodwiki.com/mcp`, exposing `search_wiki`, `get_page` and `get_pages` tools so assistants can look up GMod functions, hooks, and examples.
 
 **Claude Code**: install the plugin:
 ```sh

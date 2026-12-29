@@ -1,7 +1,7 @@
 /**
  * Coarse page category used to nudge ranking. Action queries ("damage a
  * player") almost always want the `function` you call, not the `hook` that
- * fires — so hooks get a gentle rank penalty (see `kindWeight`).
+ * fires, so hooks get a gentle rank penalty (see `kindWeight`).
  */
 export type PageKind = "function" | "hook" | "other";
 
@@ -46,7 +46,7 @@ export interface ManifestEntry {
 
 /**
  * The sidecar index for `embeddings.bin`. Entry `i` describes the vector stored
- * at row `i` of the binary — the two are kept in lockstep.
+ * at row `i` of the binary. The two are kept in lockstep.
  */
 export interface Manifest {
   /** Embedding model id, e.g. `@cf/baai/bge-base-en-v1.5`. */

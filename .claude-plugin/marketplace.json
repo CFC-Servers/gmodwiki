@@ -8,7 +8,7 @@
     {
       "name": "gmodwiki",
       "source": "./semantic/mcp/plugin",
-      "description": "Semantic search over the Garry's Mod Lua API wiki (gmodwiki.com) via MCP — adds search_wiki and get_page tools."
+      "description": "Semantic search over the Garry's Mod Lua API wiki (gmodwiki.com) via MCP. Adds search_wiki, get_page and get_pages tools."
     }
   ]
 }
