@@ -3,7 +3,7 @@
 
 // from incredible-gmod.ru with <3
 // https://github.com/Be1zebub/Small-GLua-Things/blob/master/dark_wiki.js
-// Modified by github.com/brandonsturgeon for use in github.com/CFC-Servers/gmodwiki
+// Modified by github.com/sarahsturgeon for use in github.com/CFC-Servers/gmodwiki
 const style = `
     :root {
       color-scheme: dark;
