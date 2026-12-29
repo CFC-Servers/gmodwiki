@@ -101,3 +101,8 @@ export interface VectorStore {
 export type PageGetter = (
   address: string,
 ) => Promise<{ title: string; content: string } | null>;
+
+export interface ToolAnnotations {
+  /** Claude Code blocks or prompts for tools without this in plan mode, even when an allow rule matches */
+  readOnlyHint: boolean;
+}

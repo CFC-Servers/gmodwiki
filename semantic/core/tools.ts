@@ -1,5 +1,7 @@
 import { z } from "zod";
-import type { PageGetter, SearchResult } from "./types.js";
+import type { PageGetter, SearchResult, ToolAnnotations } from "./types.js";
+
+const READ_ONLY: ToolAnnotations = { readOnlyHint: true };
 
 export const SERVER_INSTRUCTIONS = `Semantic search over the Garry's Mod Lua API wiki (gmodwiki.com), a mirror of Facepunch's official GMod developer documentation.
 
@@ -18,7 +20,7 @@ function formatPage(address: string, page: { title: string; content: string }): 
 }
 
 export function registerTools(
-  server: { tool: (name: string, description: string, schema: any, handler: any) => void },
+  server: { tool: (name: string, description: string, schema: any, annotations: ToolAnnotations, handler: any) => void },
   deps: {
     search: (query: string, k: number) => Promise<SearchResult[]>;
     getPage: PageGetter;
@@ -31,6 +33,7 @@ export function registerTools(
       query: z.string().describe("Natural-language description of what you want to do, or a keyword (e.g. 'damage a player', 'PlayerSpawn hook')"),
       k: z.number().min(1).max(50).default(8).describe("Number of results to return"),
     },
+    READ_ONLY,
     async ({ query, k }: { query: string; k: number }) => {
       const results = await deps.search(query, k);
       return {
@@ -43,6 +46,7 @@ export function registerTools(
     "get_page",
     "Fetch the full documentation text for a Garry's Mod wiki page by its address (arguments, return values, description, examples). Get the address from search_wiki results. To fetch multiple pages, use get_pages instead of calling this repeatedly.",
     { address: z.string().describe("Page address from a search_wiki result, e.g. 'Player:Say', 'Global.print', 'GM:PlayerSpawn'") },
+    READ_ONLY,
     async ({ address }: { address: string }) => {
       const page = await deps.getPage(address);
       if (!page) {
@@ -58,6 +62,7 @@ export function registerTools(
     {
       addresses: z.array(z.string()).min(1).max(50).describe("Page addresses from search_wiki results, e.g. ['Player:Say', 'Global.print', 'GM:PlayerSpawn']"),
     },
+    READ_ONLY,
     async ({ addresses }: { addresses: string[] }) => {
       const pages = await Promise.all(
         addresses.map(async (address) => ({ address, page: await deps.getPage(address) })),
