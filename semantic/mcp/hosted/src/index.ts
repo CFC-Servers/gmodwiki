@@ -30,7 +30,9 @@ export class GmodWikiMCP extends McpAgent<Env> {
 
     const getPage = async (address: string) => {
       const res = await fetch(`https://gmodwiki.com/content/${address.toLowerCase()}.json`);
-      if (!res.ok) return null;
+      if (res.status === 404) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
       const page: any = await res.json();
       return { title: page.title, content: pageToContent(page.html) };
     };

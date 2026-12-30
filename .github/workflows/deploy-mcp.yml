@@ -34,6 +34,9 @@ jobs:
       - name: Test
         run: npm test
 
+      - name: Type check
+        run: npx tsc -p semantic/mcp/hosted
+
       - name: Deploy worker
         working-directory: semantic/mcp/hosted
         env:

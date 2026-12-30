@@ -25,8 +25,11 @@ async function main() {
       const raw = await fs.readFile(path.join(CONTENT_DIR, `${address.toLowerCase()}.json`), "utf8");
       const page: any = JSON.parse(raw);
       return { title: page.title, content: pageToContent(page.html) };
-    } catch {
-      return null;
+    } catch (error) {
+      const isMissing = error instanceof Error && "code" in error && error.code === "ENOENT";
+      if (isMissing) return null;
+
+      throw error;
     }
   };
 

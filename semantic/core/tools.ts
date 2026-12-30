@@ -1,8 +1,6 @@
 import { z } from "zod";
 import type { PageGetter, SearchResult, ToolAnnotations } from "./types.js";
 
-const READ_ONLY: ToolAnnotations = { readOnlyHint: true };
-
 export const SERVER_INSTRUCTIONS = `Semantic search over the Garry's Mod Lua API wiki (gmodwiki.com), a mirror of Facepunch's official GMod developer documentation.
 
 Use this to answer questions about GMod Lua scripting: functions, hooks, classes, methods, enums, structs, and libraries.
@@ -19,6 +17,23 @@ function formatPage(address: string, page: { title: string; content: string }): 
   return `# ${page.title}\n\n${page.content}\n\nSource: https://gmodwiki.com/${address}`;
 }
 
+interface PageResult {
+  text: string;
+  found: boolean;
+}
+
+async function fetchPageResult(getPage: PageGetter, address: string): Promise<PageResult> {
+  try {
+    const page = await getPage(address);
+    if (!page) return { text: `No page found for '${address}'`, found: false };
+
+    return { text: formatPage(address, page), found: true };
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return { text: `Failed to fetch '${address}': ${reason}`, found: false };
+  }
+}
+
 export function registerTools(
   server: { tool: (name: string, description: string, schema: any, annotations: ToolAnnotations, handler: any) => void },
   deps: {
@@ -33,7 +48,7 @@ export function registerTools(
       query: z.string().describe("Natural-language description of what you want to do, or a keyword (e.g. 'damage a player', 'PlayerSpawn hook')"),
       k: z.number().min(1).max(50).default(8).describe("Number of results to return"),
     },
-    READ_ONLY,
+    { title: "Search GMod Wiki", readOnlyHint: true, openWorldHint: false },
     async ({ query, k }: { query: string; k: number }) => {
       const results = await deps.search(query, k);
       return {
@@ -46,13 +61,13 @@ export function registerTools(
     "get_page",
     "Fetch the full documentation text for a Garry's Mod wiki page by its address (arguments, return values, description, examples). Get the address from search_wiki results. To fetch multiple pages, use get_pages instead of calling this repeatedly.",
     { address: z.string().describe("Page address from a search_wiki result, e.g. 'Player:Say', 'Global.print', 'GM:PlayerSpawn'") },
-    READ_ONLY,
+    { title: "Get GMod Wiki Page", readOnlyHint: true, openWorldHint: false },
     async ({ address }: { address: string }) => {
-      const page = await deps.getPage(address);
-      if (!page) {
-        return { content: [{ type: "text", text: `No page found for '${address}'` }], isError: true };
-      }
-      return { content: [{ type: "text", text: formatPage(address, page) }] };
+      const { text, found } = await fetchPageResult(deps.getPage, address);
+      const result = { content: [{ type: "text" as const, text }] };
+
+      if (!found) return { ...result, isError: true };
+      return result;
     },
   );
 
@@ -62,19 +77,14 @@ export function registerTools(
     {
       addresses: z.array(z.string()).min(1).max(50).describe("Page addresses from search_wiki results, e.g. ['Player:Say', 'Global.print', 'GM:PlayerSpawn']"),
     },
-    READ_ONLY,
+    { title: "Get GMod Wiki Pages", readOnlyHint: true, openWorldHint: false },
     async ({ addresses }: { addresses: string[] }) => {
-      const pages = await Promise.all(
-        addresses.map(async (address) => ({ address, page: await deps.getPage(address) })),
-      );
+      const pages = await Promise.all(addresses.map((address) => fetchPageResult(deps.getPage, address)));
+      const text = pages.map((page) => page.text).join("\n\n---\n\n");
+      const result = { content: [{ type: "text" as const, text }] };
 
-      const foundCount = pages.filter(({ page }) => page !== null).length;
-      const sections = pages.map(({ address, page }) =>
-        page ? formatPage(address, page) : `No page found for '${address}'`,
-      );
-      const result = { content: [{ type: "text" as const, text: sections.join("\n\n---\n\n") }] };
-
-      if (foundCount === 0) return { ...result, isError: true };
+      const anyFound = pages.some((page) => page.found);
+      if (!anyFound) return { ...result, isError: true };
       return result;
     },
   );

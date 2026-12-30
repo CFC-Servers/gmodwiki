@@ -96,13 +96,18 @@ export interface VectorStore {
 
 /**
  * Fetches a page's title and LLM-ready body text by address, or `null` if the
- * page does not exist. Backed by the local content dir or the live site.
+ * page does not exist. Throws when the lookup itself fails. Backed by the local
+ * content dir or the live site.
  */
 export type PageGetter = (
   address: string,
 ) => Promise<{ title: string; content: string } | null>;
 
 export interface ToolAnnotations {
+  title: string;
+
   /** Claude Code blocks or prompts for tools without this in plan mode, even when an allow rule matches */
   readOnlyHint: boolean;
+
+  openWorldHint: boolean;
 }

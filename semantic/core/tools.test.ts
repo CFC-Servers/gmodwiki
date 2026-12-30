@@ -23,17 +23,38 @@ const pages: Record<string, { title: string; content: string }> = {
   "Global.print": { title: "Global.print", content: "Prints to the console." },
 };
 
-const getPage: PageGetter = async (address) => pages[address] ?? null;
+const getPage: PageGetter = async (address) => {
+  if (address === "Broken:Page") throw new Error("HTTP 503");
+  return pages[address] ?? null;
+};
 
 describe("registerTools", () => {
-  it("marks every tool as read-only", () => {
+  it("gives every tool a title and marks it as read-only and closed-world", () => {
     const { annotations } = registerFake(getPage);
 
     expect(Object.fromEntries(annotations)).toEqual({
-      search_wiki: { readOnlyHint: true },
-      get_page: { readOnlyHint: true },
-      get_pages: { readOnlyHint: true },
+      search_wiki: { title: "Search GMod Wiki", readOnlyHint: true, openWorldHint: false },
+      get_page: { title: "Get GMod Wiki Page", readOnlyHint: true, openWorldHint: false },
+      get_pages: { title: "Get GMod Wiki Pages", readOnlyHint: true, openWorldHint: false },
     });
+  });
+});
+
+describe("get_page", () => {
+  it("reports a missing page as an error", async () => {
+    const { handlers } = registerFake(getPage);
+    const result = await handlers.get("get_page")!({ address: "Nope:Missing" });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe("No page found for 'Nope:Missing'");
+  });
+
+  it("reports a failed fetch differently from a missing page", async () => {
+    const { handlers } = registerFake(getPage);
+    const result = await handlers.get("get_page")!({ address: "Broken:Page" });
+
+    expect(result.isError).toBe(true);
+    expect(result.content[0].text).toBe("Failed to fetch 'Broken:Page': HTTP 503");
   });
 });
 
@@ -56,6 +77,16 @@ describe("get_pages", () => {
     expect(result.isError).toBeUndefined();
     expect(text).toContain("Makes a player say text.");
     expect(text).toContain("No page found for 'Nope:Missing'");
+  });
+
+  it("reports failed fetches alongside the pages that were found", async () => {
+    const { handlers } = registerFake(getPage);
+    const result = await handlers.get("get_pages")!({ addresses: ["Player:Say", "Broken:Page"] });
+    const text = result.content[0].text;
+
+    expect(result.isError).toBeUndefined();
+    expect(text).toContain("Makes a player say text.");
+    expect(text).toContain("Failed to fetch 'Broken:Page': HTTP 503");
   });
 
   it("sets isError when no requested page exists", async () => {

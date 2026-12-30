@@ -7,12 +7,12 @@
     "deploy": "wrangler deploy"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "1.23.0",
     "agents": "^0.2.0",
-    "@modelcontextprotocol/sdk": "^1.0.0",
     "zod": "^3.23.0"
   },
   "devDependencies": {
-    "wrangler": "^4.47.0",
-    "@cloudflare/workers-types": "^4.20251229.0"
+    "@cloudflare/workers-types": "^4.20251229.0",
+    "wrangler": "^4.47.0"
   }
 }
